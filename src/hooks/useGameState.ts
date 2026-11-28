@@ -11,6 +11,22 @@ const INITIAL_STATS: GameStats = {
   distribution: [0, 0, 0],
   lastPlayedDate: '',
 };
+const PLAYED_INDEXES_KEY = 'song-guessr-played-catalog-indexes';
+
+const readPlayedIndexes = (): number[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const value = JSON.parse(window.sessionStorage.getItem(PLAYED_INDEXES_KEY) || '[]');
+    return Array.isArray(value) ? value.filter((index): index is number => Number.isInteger(index) && index >= 0) : [];
+  } catch {
+    return [];
+  }
+};
+
+const savePlayedIndexes = (indexes: number[]) => {
+  if (typeof window === 'undefined') return;
+  window.sessionStorage.setItem(PLAYED_INDEXES_KEY, JSON.stringify([...new Set(indexes)]));
+};
 
 export type Feedback = 'correct' | 'wrong' | null;
 
@@ -56,11 +72,23 @@ export function useGameState(mode: GameMode = 'unlimited'): UseGameStateReturn {
     setStatus('loading'); setError(null); setFeedback(null); setRoundComplete(false);
     try {
       const selectedIndexes: number[] = [];
+      const previousIndexes = readPlayedIndexes();
+      let excludeIndexes = [...previousIndexes];
       const loadedTracks: Track[] = [];
 
       for (let songNumber = 0; songNumber < 5; songNumber += 1) {
-        const exclude = selectedIndexes.join(',');
+        const exclude = [...excludeIndexes, ...selectedIndexes].join(',');
         const response = await fetch(`/api/daily-tracks?count=1${exclude ? `&exclude=${exclude}` : ''}`, { cache: 'no-store' });
+        if (!response.ok && previousIndexes.length > 0) {
+          excludeIndexes = [];
+          const retry = await fetch(`/api/daily-tracks?count=1${selectedIndexes.length ? `&exclude=${selectedIndexes.join(',')}` : ''}`, { cache: 'no-store' });
+          if (!retry.ok) throw new Error(`Şarkılar alınamadı (HTTP ${retry.status})`);
+          const data = await retry.json() as Track & { catalogIndex?: number };
+          if (!data || typeof data.id !== 'number' || typeof data.catalogIndex !== 'number') throw new Error('Beş şarkılık liste hazırlanamadı');
+          loadedTracks.push(data);
+          selectedIndexes.push(data.catalogIndex);
+          continue;
+        }
         if (!response.ok) throw new Error(`Şarkılar alınamadı (HTTP ${response.status})`);
         const data = await response.json() as Track & { catalogIndex?: number };
         if (!data || typeof data.id !== 'number') throw new Error('Beş şarkılık liste hazırlanamadı');
@@ -70,6 +98,8 @@ export function useGameState(mode: GameMode = 'unlimited'): UseGameStateReturn {
       }
 
       if (loadedTracks.length !== 5) throw new Error('Beş şarkılık liste hazırlanamadı');
+      const allPlayedIndexes = [...previousIndexes, ...selectedIndexes];
+      savePlayedIndexes(allPlayedIndexes.length >= 95 ? [] : allPlayedIndexes);
       setTracks(loadedTracks); setSongIndex(0); setStages(createInitialStages()); setCurrentStageIndex(0); setSelectedTrack(null); setStatus('ready');
       setStats(INITIAL_STATS);
     } catch (err) {
