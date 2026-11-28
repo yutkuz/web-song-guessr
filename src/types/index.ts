@@ -6,6 +6,7 @@ export interface Track {
   album: string;
   albumCover: string;    // albüm kapağı URL'si
   previewUrl: string;    // 30 saniyelik önizleme MP3 URL'si
+  difficulty?: 'easy' | 'medium' | 'hard';
 }
 
 // Tahmin sonucu

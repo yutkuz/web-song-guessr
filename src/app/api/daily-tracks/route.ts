@@ -42,6 +42,7 @@ async function resolveSong(title: string, artist: string): Promise<Track> {
     album: match.album?.title || '',
     albumCover: match.album?.cover_medium || match.album?.cover || '',
     previewUrl: match.preview,
+    difficulty: undefined,
   };
 }
 
@@ -71,6 +72,7 @@ export async function GET(request: NextRequest) {
     }));
     const responseTracks = tracks.map((track, position) => ({
       ...track,
+      difficulty: SONG_CATALOG[indexes[position]].difficulty,
       catalogIndex: indexes[position],
     }));
     return NextResponse.json(count === 5 ? responseTracks : responseTracks[0], {
