@@ -12,7 +12,7 @@ export interface ProgressBarProps {
   onSeek?: (time: number) => void;
 }
 
-const MARKS = [0.7, 3.7];
+const MARKS = [0.7, 2.7];
 
 export function ProgressBar({
   currentTime,
@@ -59,7 +59,7 @@ export function ProgressBar({
       <div className="relative h-4 text-[10px] text-neutral-500">
         <span className="absolute left-0">0s</span>
         <span className="absolute -translate-x-1/2" style={{ left: '7%' }}>0.7s</span>
-        <span className="absolute -translate-x-1/2" style={{ left: '37%' }}>3.7s</span>
+        <span className="absolute -translate-x-1/2" style={{ left: '27%' }}>2.7s</span>
         <span className="absolute right-0">10s</span>
       </div>
     </div>
