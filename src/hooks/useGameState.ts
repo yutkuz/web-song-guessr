@@ -55,6 +55,7 @@ export interface UseGameStateReturn {
   mode: GameMode;
   selectedTrack: Track | null;
   stats: GameStats;
+  score: number;
   error: string | null;
   isLoading: boolean;
   songNumber: number;
@@ -81,12 +82,13 @@ export function useGameState(mode: GameMode = 'unlimited'): UseGameStateReturn {
   const [status, setStatus] = useState<GameStatus>('loading');
   const [selectedTrack, setSelectedTrack] = useState<Track | null>(null);
   const [stats, setStats] = useState<GameStats>(INITIAL_STATS);
+  const [score, setScore] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [roundComplete, setRoundComplete] = useState(false);
 
   const initGame = useCallback(async () => {
-    setStatus('loading'); setError(null); setFeedback(null); setRoundComplete(false);
+    setStatus('loading'); setError(null); setFeedback(null); setRoundComplete(false); setScore(0);
     try {
       const selectedIndexes: number[] = [];
       const previousIndexes = readPlayedIndexes();
@@ -120,6 +122,7 @@ export function useGameState(mode: GameMode = 'unlimited'): UseGameStateReturn {
       saveFallbackTracks(loadedTracks);
       setTracks(loadedTracks); setSongIndex(0); setStages(createInitialStages()); setCurrentStageIndex(0); setSelectedTrack(null); setStatus('ready');
       setStats(INITIAL_STATS);
+      setScore(0);
     } catch (err) {
       const fallbackTracks = readFallbackTracks();
       if (fallbackTracks.length >= 5) {
@@ -162,6 +165,7 @@ export function useGameState(mode: GameMode = 'unlimited'): UseGameStateReturn {
     setTimeout(() => setFeedback(null), 650);
     setStages((previous) => previous.map((stage, index) => index === currentStageIndex ? { ...stage, result: correct ? 'correct' : 'wrong', guess: selectedTrack } : stage));
     setSelectedTrack(null);
+    if (correct) setScore((previous) => previous + [100, 70, 40][currentStageIndex]);
     if (correct || currentStageIndex >= MAX_STAGES - 1) {
       setRoundComplete(true);
     } else {
@@ -180,7 +184,7 @@ export function useGameState(mode: GameMode = 'unlimited'): UseGameStateReturn {
 
   const resetGame = useCallback(async () => { await initGame(); }, [initGame]);
   const gameState: GameState = { track, stages, currentStageIndex, status, mode, selectedTrack };
-  return { track, stages, currentStageIndex, status, mode, selectedTrack, stats, error, isLoading: status === 'loading', songNumber: Math.min(songIndex + 1, 5), totalSongs: 5, feedback, roundComplete, selectTrack, submitGuess, skipStage, resetGame, setStatus, gameState, nextSong };
+  return { track, stages, currentStageIndex, status, mode, selectedTrack, stats, score, error, isLoading: status === 'loading', songNumber: Math.min(songIndex + 1, 5), totalSongs: 5, feedback, roundComplete, selectTrack, submitGuess, skipStage, resetGame, setStatus, gameState, nextSong };
 }
 
 export default useGameState;
