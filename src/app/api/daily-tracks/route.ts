@@ -18,6 +18,8 @@ interface DeezerSearchResponse { data?: DeezerTrackItem[]; error?: unknown; }
 const normalize = (value: string) =>
   value.toLocaleLowerCase('tr-TR').replace(/[’']/g, '').replace(/[^a-z0-9çğıöşü ]/gi, ' ').replace(/\s+/g, ' ').trim();
 
+const isValidPreview = (value?: string): value is string => Boolean(value && /^https?:\/\//i.test(value));
+
 async function resolveSong(title: string, artist: string): Promise<Track> {
   const query = encodeURIComponent(`${title} ${artist}`);
   const response = await fetch(`https://api.deezer.com/search?q=${query}&limit=10`, {
@@ -30,9 +32,9 @@ async function resolveSong(title: string, artist: string): Promise<Track> {
   const wantedTitle = normalize(title);
   const wantedArtist = normalize(artist.split(' / ')[0].replace(' ft.', ''));
   const match = (data.data ?? []).find((item) =>
-    item.preview && normalize(item.title).includes(wantedTitle) && normalize(item.artist?.name || '').includes(wantedArtist)
-  ) || (data.data ?? []).find((item) => item.preview);
-  if (!match?.preview) throw new Error('Şarkı önizlemesi bulunamadı');
+    isValidPreview(item.preview) && normalize(item.title).includes(wantedTitle) && normalize(item.artist?.name || '').includes(wantedArtist)
+  );
+  if (!match?.preview || !match.artist?.name || !match.album) throw new Error('Doğrulanmış şarkı önizlemesi bulunamadı');
   return {
     id: match.id,
     title,
@@ -61,9 +63,11 @@ export async function GET(request: NextRequest) {
     const indexes = count === 5
       ? availableIndexes.sort(() => Math.random() - 0.5).slice(0, 5)
       : [randomIndex];
-    const tracks = await Promise.all(indexes.map((index) => {
+    const tracks = await Promise.all(indexes.map(async (index) => {
       const item = SONG_CATALOG[index];
-      return resolveSong(item.title, item.artist);
+      const track = await resolveSong(item.title, item.artist);
+      if (!track.id || !track.title || !track.artist || !isValidPreview(track.previewUrl)) throw new Error('Geçersiz şarkı verisi');
+      return track;
     }));
     const responseTracks = tracks.map((track, position) => ({
       ...track,

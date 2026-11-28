@@ -12,6 +12,7 @@ const INITIAL_STATS: GameStats = {
   lastPlayedDate: '',
 };
 const PLAYED_INDEXES_KEY = 'song-guessr-played-catalog-indexes';
+const FALLBACK_TRACKS_KEY = 'song-guessr-last-valid-tracks';
 
 const readPlayedIndexes = (): number[] => {
   if (typeof window === 'undefined') return [];
@@ -26,6 +27,22 @@ const readPlayedIndexes = (): number[] => {
 const savePlayedIndexes = (indexes: number[]) => {
   if (typeof window === 'undefined') return;
   window.sessionStorage.setItem(PLAYED_INDEXES_KEY, JSON.stringify([...new Set(indexes)]));
+};
+
+const readFallbackTracks = (): Track[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const value = JSON.parse(window.sessionStorage.getItem(FALLBACK_TRACKS_KEY) || '[]');
+    return Array.isArray(value) && value.length >= 5
+      ? value.slice(0, 5).filter((track): track is Track => Boolean(track?.id && track?.title && track?.artist && track?.previewUrl))
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveFallbackTracks = (tracks: Track[]) => {
+  if (typeof window !== 'undefined') window.sessionStorage.setItem(FALLBACK_TRACKS_KEY, JSON.stringify(tracks));
 };
 
 export type Feedback = 'correct' | 'wrong' | null;
@@ -100,9 +117,17 @@ export function useGameState(mode: GameMode = 'unlimited'): UseGameStateReturn {
       if (loadedTracks.length !== 5) throw new Error('Beş şarkılık liste hazırlanamadı');
       const allPlayedIndexes = [...previousIndexes, ...selectedIndexes];
       savePlayedIndexes(allPlayedIndexes.length >= 95 ? [] : allPlayedIndexes);
+      saveFallbackTracks(loadedTracks);
       setTracks(loadedTracks); setSongIndex(0); setStages(createInitialStages()); setCurrentStageIndex(0); setSelectedTrack(null); setStatus('ready');
       setStats(INITIAL_STATS);
     } catch (err) {
+      const fallbackTracks = readFallbackTracks();
+      if (fallbackTracks.length >= 5) {
+        setTracks(fallbackTracks); setSongIndex(0); setStages(createInitialStages()); setCurrentStageIndex(0); setSelectedTrack(null); setStatus('ready');
+        setError('Deezer geçici olarak kullanılamıyor; son geçerli şarkı havuzu kullanılıyor.');
+        setStats(INITIAL_STATS);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Şarkılar yüklenemedi');
       setStatus('ready');
     }
