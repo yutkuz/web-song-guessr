@@ -60,21 +60,21 @@ export async function GET(request: NextRequest) {
 
     // Her istekte bağımsız bir şarkı seçilir. `exclude`, aynı oyun içindeki
     // önceki seçimlerin tekrar dönmesini engeller.
-    const randomIndex = availableIndexes[Math.floor(Math.random() * availableIndexes.length)];
-    const indexes = count === 5
-      ? availableIndexes.sort(() => Math.random() - 0.5).slice(0, 5)
-      : [randomIndex];
-    const tracks = await Promise.all(indexes.map(async (index) => {
+    const shuffledIndexes = availableIndexes.sort(() => Math.random() - 0.5);
+    const targetCount = count === 5 ? 5 : 1;
+    const responseTracks: (Track & { catalogIndex: number })[] = [];
+    for (const index of shuffledIndexes) {
+      if (responseTracks.length >= targetCount) break;
       const item = SONG_CATALOG[index];
-      const track = await resolveSong(item.title, item.artist);
-      if (!track.id || !track.title || !track.artist || !isValidPreview(track.previewUrl)) throw new Error('Geçersiz şarkı verisi');
-      return track;
-    }));
-    const responseTracks = tracks.map((track, position) => ({
-      ...track,
-      difficulty: SONG_CATALOG[indexes[position]].difficulty,
-      catalogIndex: indexes[position],
-    }));
+      try {
+        const track = await resolveSong(item.title, item.artist);
+        if (!track.id || !track.title || !track.artist || !isValidPreview(track.previewUrl)) continue;
+        responseTracks.push({ ...track, difficulty: item.difficulty, catalogIndex: index });
+      } catch {
+        // Deezer'da karşılığı veya geçerli önizlemesi olmayan katalog parçasını atla.
+      }
+    }
+    if (responseTracks.length < targetCount) throw new Error('Yeterli doğrulanmış şarkı bulunamadı');
     return NextResponse.json(count === 5 ? responseTracks : responseTracks[0], {
       headers: { 'Cache-Control': 'no-store' },
     });
