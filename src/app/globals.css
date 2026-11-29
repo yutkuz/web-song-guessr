@@ -17,6 +17,10 @@ body {
   min-height: 100%;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 .progress-range::-webkit-slider-runnable-track {
   height: 12px;
   background: transparent;

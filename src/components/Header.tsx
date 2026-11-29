@@ -49,7 +49,7 @@ export default function Header() {
         onClick={(event) => {
           if (event.target === event.currentTarget) setIsInfoOpen(false);
         }}
-        className="fixed inset-0 z-50 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-neutral-800 bg-neutral-900 p-6 text-neutral-100 shadow-2xl backdrop:bg-black/75"
+        className="fixed inset-0 z-50 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-900 p-5 text-neutral-100 shadow-2xl backdrop:bg-black/75 sm:p-6"
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between">
