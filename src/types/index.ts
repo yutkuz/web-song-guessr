@@ -1,11 +1,15 @@
-// Track — Deezer API'den dönen şarkı verisi
+export type MusicProvider = 'apple' | 'itunes' | 'deezer';
+
+// Track — Sağlayıcı API'lerinden dönen standart şarkı verisi
 export interface Track {
   id: number;
   title: string;
   artist: string;
   album: string;
   albumCover: string;    // albüm kapağı URL'si
-  previewUrl: string;    // 30 saniyelik önizleme MP3 URL'si
+  cover?: string;        // standart kapak URL'si (albumCover ile eşdeğer)
+  previewUrl: string;    // 30 saniyelik önizleme MP3/M4A URL'si
+  provider?: MusicProvider;
   difficulty?: 'easy' | 'medium' | 'hard';
 }
 
