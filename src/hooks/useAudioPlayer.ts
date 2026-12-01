@@ -57,7 +57,7 @@ export function useAudioPlayer(
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(initialDuration);
-  const [volume, setVolumeState] = useState<number>(1);
+  const [volume, setVolumeState] = useState<number>(0.4);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const rafIdRef = useRef<number | null>(null);

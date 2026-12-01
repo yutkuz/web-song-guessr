@@ -58,20 +58,32 @@ const isLetter = (char: string) => /\p{L}/u.test(char);
 const createHangmanHint = (artist: string, title: string): JokerHint => {
   const artistChars = [...artist];
   const titleChars = [...title];
-  const letterPositions: { target: 'artist' | 'title'; index: number }[] = [];
+  const artistLetterIndices: number[] = [];
+  const titleLetterIndices: number[] = [];
 
   artistChars.forEach((char, index) => {
-    if (isLetter(char)) letterPositions.push({ target: 'artist', index });
+    if (isLetter(char)) artistLetterIndices.push(index);
   });
   titleChars.forEach((char, index) => {
-    if (isLetter(char)) letterPositions.push({ target: 'title', index });
+    if (isLetter(char)) titleLetterIndices.push(index);
   });
 
-  const revealCount = Math.min(letterPositions.length, 3 + Math.floor(Math.random() * 3));
-  const shuffled = [...letterPositions].sort(() => Math.random() - 0.5).slice(0, revealCount);
+  const totalLetters = artistLetterIndices.length + titleLetterIndices.length;
+  const totalReveal = Math.min(totalLetters, 4 + Math.floor(Math.random() * 2));
 
-  const revealedArtist = new Set(shuffled.filter((p) => p.target === 'artist').map((p) => p.index));
-  const revealedTitle = new Set(shuffled.filter((p) => p.target === 'title').map((p) => p.index));
+  const shuffle = <T,>(items: T[]): T[] => [...items].sort(() => Math.random() - 0.5);
+  const shuffledArtist = shuffle(artistLetterIndices);
+  const shuffledTitle = shuffle(titleLetterIndices);
+
+  const artistQuota = Math.min(
+    shuffledArtist.length,
+    Math.max(totalReveal - shuffledTitle.length, Math.floor(totalReveal / 2)),
+  );
+  const titleQuota = Math.min(shuffledTitle.length, totalReveal - artistQuota);
+  const extraArtist = Math.min(shuffledArtist.length - artistQuota, totalReveal - artistQuota - titleQuota);
+
+  const revealedArtist = new Set(shuffledArtist.slice(0, artistQuota + extraArtist));
+  const revealedTitle = new Set(shuffledTitle.slice(0, titleQuota));
 
   const maskChars = (chars: string[], revealed: Set<number>) =>
     chars.map((char, index) => {

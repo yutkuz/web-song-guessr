@@ -155,13 +155,18 @@ input {
   letter-spacing: .04em;
 }
 
-.spotify-theme button[class*='bg-gradient-to-r'],
-.spotify-theme button[class*='bg-emerald-500'],
-.spotify-theme button[class*='bg-emerald-600'],
-.spotify-theme button[class*='bg-emerald-400'] {
+.spotify-theme button:not(.mode-select-card)[class*='bg-gradient-to-r'],
+.spotify-theme button:not(.mode-select-card)[class*='bg-emerald-500'],
+.spotify-theme button:not(.mode-select-card)[class*='bg-emerald-600'],
+.spotify-theme button:not(.mode-select-card)[class*='bg-emerald-400'] {
   background: var(--spotify-green) !important;
   color: #000 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+.spotify-theme button.mode-select-card {
+  border-radius: 1rem;
+  letter-spacing: normal;
 }
 
 .spotify-theme button[class*='border-white'],
@@ -230,7 +235,7 @@ input {
 .arcade-theme button { border-radius: 6px; letter-spacing: .025em; }
 .arcade-theme input:not([type='range']) { border-radius: 6px; background: #0a1a27; box-shadow: inset 0 0 0 1px var(--arcade-line); }
 .arcade-theme button[class*='bg-gradient-to-r'] { background: var(--arcade-cyan) !important; color: #06131c !important; box-shadow: 4px 4px 0 rgba(2, 9, 15, .5); }
-.arcade-theme button[class*='bg-emerald-500'], .arcade-theme button[class*='bg-emerald-600'], .arcade-theme button[class*='bg-emerald-400'] { background: var(--arcade-coral) !important; color: #1b0c09 !important; box-shadow: 4px 4px 0 rgba(2, 9, 15, .5); }
+.arcade-theme button:not(.mode-select-card)[class*='bg-emerald-500'], .arcade-theme button:not(.mode-select-card)[class*='bg-emerald-600'], .arcade-theme button:not(.mode-select-card)[class*='bg-emerald-400'] { background: var(--arcade-coral) !important; color: #1b0c09 !important; box-shadow: 4px 4px 0 rgba(2, 9, 15, .5); }
 .arcade-theme button[class*='border-white'], .arcade-theme button[class*='bg-white/[.06]'] { border-color: var(--arcade-line); background: rgba(16, 44, 61, .8); }
 .arcade-theme button:not(:disabled):hover { transform: translate(-2px, -2px); filter: brightness(1.08); }
 .arcade-theme button:not(:disabled):active { transform: translate(1px, 1px); }

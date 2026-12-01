@@ -17,13 +17,13 @@ export default function GamePage() {
   const config = DIFFICULTY_CONFIG[activeDifficulty ?? selectedDifficulty];
   const gameState = useGameState('unlimited', activeDifficulty);
   const audio = useAudioPlayer({ duration: config.totalDuration });
-  const [volume, setVolume] = useState(0.5);
+  const [volume, setVolume] = useState(0.4);
   const [showVolume, setShowVolume] = useState(false);
   const [showCatalog, setShowCatalog] = useState(false);
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    audio.setVolume(0.5);
+    audio.setVolume(0.4);
   }, [audio.setVolume]);
 
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function GamePage() {
                     type="button"
                     onClick={() => setSelectedDifficulty(diff)}
                     aria-pressed={isSelected}
-                    className={`group relative flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-all duration-200 ${
+                    className={`mode-select-card group relative flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-all duration-200 ${
                       isSelected
                         ? isHard
                           ? 'border-amber-400/70 bg-amber-500/15 ring-2 ring-amber-400/30 shadow-lg shadow-amber-950/30'
