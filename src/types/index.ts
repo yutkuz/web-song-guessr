@@ -26,6 +26,9 @@ export type GameStatus = 'loading' | 'ready' | 'playing' | 'won' | 'lost';
 // Oyun modu
 export type GameMode = 'daily' | 'unlimited';
 
+// Zorluk seviyesi
+export type GameDifficulty = 'easy' | 'hard';
+
 // Oyun state'i (useGameState hook için)
 export interface GameState {
   track: Track | null;         // doğru cevap olan şarkı

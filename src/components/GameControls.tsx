@@ -1,17 +1,22 @@
 'use client';
 
 import React from 'react';
-import { GameStatus } from '@/types';
-import { STAGE_DURATIONS, MAX_STAGES } from '@/constants/game';
+import { GameDifficulty, GameStatus } from '@/types';
+import { DIFFICULTY_CONFIG, MAX_STAGES } from '@/constants/game';
 
 export interface GameControlsProps {
   isPlaying: boolean;
   currentStageIndex: number;
+  livesLeft?: number;
+  difficulty?: GameDifficulty;
   hasSelectedTrack: boolean;
   gameStatus: GameStatus; // 'loading' | 'ready' | 'playing' | 'won' | 'lost'
   onPlay: () => void;
   onStop: () => void;
   onSkip: () => void;
+  onSkipSong?: () => void;
+  onJoker?: () => void;
+  jokerUsed?: boolean;
   onGuess: () => void;
   disabled?: boolean;
 }
@@ -25,11 +30,16 @@ export interface GameControlsProps {
 export function GameControls({
   isPlaying,
   currentStageIndex,
+  livesLeft = MAX_STAGES,
+  difficulty = 'easy',
   hasSelectedTrack,
   gameStatus,
   onPlay,
   onStop,
   onSkip,
+  onSkipSong,
+  onJoker,
+  jokerUsed = false,
   onGuess,
   disabled = false,
 }: GameControlsProps) {
@@ -44,23 +54,19 @@ export function GameControls({
     Math.max(0, currentStageIndex)
   );
 
-  // Mevcut aşama dinleme süresi (1s, 3s, 10s)
-  const currentDuration = STAGE_DURATIONS[safeStageIndex] ?? 1;
+  // Mevcut aşama dinleme süresi
+  const durations = DIFFICULTY_CONFIG[difficulty].stageDurations;
+  const currentDuration = durations[safeStageIndex] ?? durations[0];
 
-  // Son aşama kontrolü (2. index -> 3. aşama)
-  const isLastStage = safeStageIndex >= MAX_STAGES - 1;
-
-  // Bir sonraki aşamanın ek süresi (delta saniye: örn: 1s -> 3s için +2s, 3s -> 10s için +7s)
-  const nextDuration = !isLastStage
-    ? STAGE_DURATIONS[safeStageIndex + 1] ?? currentDuration
-    : currentDuration;
-  const deltaSeconds = Math.max(0, nextDuration - currentDuration);
+  // Son hak kontrolü
+  const isLastStage = livesLeft <= 1;
 
   // Buton etiketleri
   const skipButtonLabel = isLastStage ? 'Atla' : 'Uzat';
 
   // Tahmin Et butonu devre dışı mı?
   const isGuessDisabled = isControlsDisabled || !hasSelectedTrack;
+  const isJokerDisabled = isControlsDisabled || jokerUsed || livesLeft <= 1;
 
   return (
     <div
@@ -177,6 +183,49 @@ export function GameControls({
           <span className="truncate">Tahmin Et</span>
         </button>
       </div>
+
+      {/* 3. Ek Aksiyonlar: Zor Modda Joker & Şarkıyı Komple Geç Butonu */}
+      {(difficulty === 'hard' || onSkipSong) && (
+        <div className={`grid gap-3 w-full ${difficulty === 'hard' && onSkipSong ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {difficulty === 'hard' && (
+            <button
+              type="button"
+              onClick={onJoker}
+              disabled={isJokerDisabled}
+              title={
+                jokerUsed
+                  ? 'Bu şarkıda joker kullanıldı'
+                  : livesLeft <= 1
+                  ? 'Son hakkın kaldığı için joker kullanılamaz'
+                  : '1 hak karşılığında sanatçı ve şarkı adından 3-5 harf açar (süre uzamaz)'
+              }
+              className={`min-h-[42px] px-4 py-2 rounded-xl font-medium text-sm flex items-center justify-center gap-2 border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 ${
+                isJokerDisabled
+                  ? 'bg-neutral-900 border-neutral-800 text-neutral-600 cursor-not-allowed opacity-50'
+                  : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 hover:text-amber-200 border-amber-400/30 hover:border-amber-400/50 shadow-sm'
+              }`}
+            >
+              <span aria-hidden="true">🃏</span>
+              <span className="truncate">{jokerUsed ? 'Joker Kullanıldı' : 'Joker (-1 Hak)'}</span>
+            </button>
+          )}
+          {onSkipSong && (
+            <button
+              type="button"
+              onClick={onSkipSong}
+              disabled={isControlsDisabled}
+              className={`min-h-[42px] px-4 py-2 rounded-xl font-medium text-sm flex items-center justify-center gap-2 border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 ${
+                isControlsDisabled
+                  ? 'bg-neutral-900 border-neutral-800 text-neutral-600 cursor-not-allowed opacity-50'
+                  : 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border-rose-500/25 hover:border-rose-400/45 shadow-sm'
+              }`}
+            >
+              <span aria-hidden="true">⏭</span>
+              <span className="truncate">Şarkıyı Geç</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 3. Oyun Durumu Bilgilendirme Rozeti (Yükleniyor veya Oyun Bitti durumlarında) */}
       {isLoading && (

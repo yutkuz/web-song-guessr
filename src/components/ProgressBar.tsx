@@ -5,6 +5,7 @@ import { TOTAL_DURATION } from '@/constants/game';
 export interface ProgressBarProps {
   currentTime: number;
   duration?: number;
+  marks?: readonly number[];
   currentStageIndex?: number;
   isPlaying?: boolean;
   stageLimit?: number;
@@ -12,17 +13,20 @@ export interface ProgressBarProps {
   onSeek?: (time: number) => void;
 }
 
-const MARKS = [0.7, 2.7];
+const DEFAULT_MARKS = [0.7, 2.7];
 
 export function ProgressBar({
   currentTime,
+  duration = TOTAL_DURATION,
+  marks = DEFAULT_MARKS,
   isPlaying = false,
-  stageLimit = TOTAL_DURATION,
+  stageLimit = duration,
   stageStart = 0,
   onSeek,
 }: ProgressBarProps) {
-  const safeTime = Math.min(TOTAL_DURATION, Math.max(0, currentTime));
-  const fill = `${(safeTime / TOTAL_DURATION) * 100}%`;
+  const safeDuration = duration > 0 ? duration : TOTAL_DURATION;
+  const safeTime = Math.min(safeDuration, Math.max(0, currentTime));
+  const fill = `${(safeTime / safeDuration) * 100}%`;
 
   const handleChange = (value: number) => {
     onSeek?.(Math.min(stageLimit, Math.max(stageStart, value)));
@@ -33,21 +37,25 @@ export function ProgressBar({
       <div className="flex items-center justify-between text-xs font-mono text-neutral-400">
         <span className="flex items-center gap-1.5">
           <span className={`h-2 w-2 rounded-full ${isPlaying ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-neutral-600'}`} />
-          {safeTime.toFixed(1)}s
+          {safeTime.toFixed(2)}s
         </span>
-        <span>10s</span>
+        <span>{safeDuration}s</span>
       </div>
 
       <div className="relative h-7 flex items-center">
         <div className="absolute inset-x-0 h-3 rounded-full border border-neutral-800 bg-neutral-900" />
         <div className="absolute left-0 h-3 rounded-full bg-emerald-500 pointer-events-none" style={{ width: fill }} />
-        {MARKS.map((mark) => (
-          <span key={mark} className="absolute top-2 h-3 w-px bg-neutral-950 pointer-events-none" style={{ left: `${mark * 10}%` }} />
+        {marks.map((mark) => (
+          <span
+            key={mark}
+            className="absolute top-2 h-3 w-px bg-neutral-950 pointer-events-none"
+            style={{ left: `${(mark / safeDuration) * 100}%` }}
+          />
         ))}
         <input
           type="range"
           min={0}
-          max={TOTAL_DURATION}
+          max={safeDuration}
           step={0.01}
           value={safeTime}
           onChange={(event) => handleChange(Number(event.target.value))}
@@ -58,9 +66,16 @@ export function ProgressBar({
 
       <div className="relative h-4 text-[10px] text-neutral-500">
         <span className="absolute left-0">0s</span>
-        <span className="absolute -translate-x-1/2" style={{ left: '7%' }}>0.7s</span>
-        <span className="absolute -translate-x-1/2" style={{ left: '27%' }}>2.7s</span>
-        <span className="absolute right-0">10s</span>
+        {marks.map((mark) => (
+          <span
+            key={mark}
+            className="absolute -translate-x-1/2"
+            style={{ left: `${(mark / safeDuration) * 100}%` }}
+          >
+            {mark}s
+          </span>
+        ))}
+        <span className="absolute right-0">{safeDuration}s</span>
       </div>
     </div>
   );

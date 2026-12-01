@@ -63,11 +63,17 @@ export function useAudioPlayer(
   const rafIdRef = useRef<number | null>(null);
   const targetDurationRef = useRef<number>(initialTargetDuration);
   const targetLimitRef = useRef<number>(initialTargetDuration);
+  const maxDurationRef = useRef<number>(initialDuration);
 
   // Güncel hedef aşama süresini senkronize et
   useEffect(() => {
     targetDurationRef.current = initialTargetDuration;
   }, [initialTargetDuration]);
+
+  useEffect(() => {
+    maxDurationRef.current = initialDuration;
+    setDuration(initialDuration);
+  }, [initialDuration]);
 
   // Audio örneğini al veya oluştur
   const getAudio = useCallback((): HTMLAudioElement | null => {
@@ -141,11 +147,11 @@ export function useAudioPlayer(
       const limit = durationLimit ?? targetDurationRef.current;
       targetLimitRef.current = limit;
 
-      // Süre sınırına göre duration ayarla (30s önizleme vs. 10s progress bar)
-      if (limit > TOTAL_DURATION) {
+      // Süre sınırına göre duration ayarla (30s önizleme vs. aşama toplam süresi)
+      if (limit > maxDurationRef.current) {
         setDuration(limit);
       } else {
-        setDuration(TOTAL_DURATION);
+        setDuration(maxDurationRef.current);
       }
 
       // Kullanıcı çubuktan bir noktaya sardıysa oradan devam et.
@@ -205,7 +211,7 @@ export function useAudioPlayer(
   const seek = useCallback((time: number) => {
     const audio = audioRef.current;
     if (!audio) return;
-    const safeTime = Math.min(TOTAL_DURATION, Math.max(0, time));
+    const safeTime = Math.min(maxDurationRef.current, Math.max(0, time));
     audio.currentTime = safeTime;
     setCurrentTime(safeTime);
   }, []);

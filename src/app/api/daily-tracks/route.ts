@@ -49,13 +49,19 @@ async function resolveSong(title: string, artist: string): Promise<Track> {
 export async function GET(request: NextRequest) {
   try {
     const count = Number(request.nextUrl.searchParams.get('count'));
+    const difficultyParam = request.nextUrl.searchParams.get('difficulty');
+    const difficultyFilter = difficultyParam === 'easy' || difficultyParam === 'hard' ? difficultyParam : null;
     const excludedIndexes = new Set(
       (request.nextUrl.searchParams.get('exclude') || '')
         .split(',')
         .map(Number)
         .filter((index) => Number.isInteger(index) && index >= 0),
     );
-    const availableIndexes = [...SONG_CATALOG.keys()].filter((index) => !excludedIndexes.has(index));
+    const availableIndexes = [...SONG_CATALOG.keys()].filter((index) => {
+      if (excludedIndexes.has(index)) return false;
+      if (difficultyFilter && SONG_CATALOG[index].difficulty !== difficultyFilter) return false;
+      return true;
+    });
     if (availableIndexes.length === 0) throw new Error('Kullanılabilir şarkı kalmadı');
 
     // Her istekte bağımsız bir şarkı seçilir. `exclude`, aynı oyun içindeki

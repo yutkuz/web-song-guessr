@@ -5,7 +5,7 @@ import { useDesignMode } from '@/components/DesignProvider';
 
 export default function Header() {
   const { designMode, toggleDesign } = useDesignMode();
-  const [isInfoOpen, setIsInfoOpen] = useState(true);
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -57,11 +57,10 @@ export default function Header() {
             <button type="button" onClick={() => setIsInfoOpen(false)} aria-label="Kapat">✕</button>
           </div>
           <div className="space-y-3 text-sm leading-relaxed text-neutral-300">
-            <p>Şarkının çok kısa girişini dinleyerek hangi şarkı olduğunu tahmin etmeye çalış.</p>
-            <p>İlk tahmininde bilemezsen, şarkının ilk birkaç saniyesini dinleyerek tekrar tahmin edebilirsin.</p>
-            <p>Yine bilemezsen, üçüncü aşamada şarkının 10 saniyelik bölümünü dinleyebilirsin.</p>
-            <p><strong className="text-white">Atla</strong> butonuna basarak dinleme süresini artırabilir ve yeni bir ipucu açabilirsin. Her şarkı için toplam 3 hakkın var.</p>
-            <p>Amacın, sıradaki 5 Türkçe şarkıyı mümkün olduğunca az ipucuyla doğru tahmin etmek.</p>
+            <p>Giriş ekranından <strong className="text-white">Kolay</strong> veya <strong className="text-white">Zor</strong> modunu seçip <strong className="text-white">Oyna</strong> butonuna bas.</p>
+            <p><strong className="text-emerald-300">Kolay Mod:</strong> 5 güncel ve bilindik Türkçe şarkı. Süreler 0.7s, 2.7s ve 10s.</p>
+            <p><strong className="text-amber-300">Zor Mod:</strong> 6 eski ve zorlu Türkçe şarkı. Süreler 0.65s, 2.6s ve 7s. Ayrıca 1 hakkın karşılığında süreyi uzatmadan 3-5 harf açan <strong className="text-white">Joker</strong> butonunu kullanabilirsin.</p>
+            <p><strong className="text-white">Uzat</strong> ile dinleme süresini artırabilir, <strong className="text-white">Şarkıyı Geç</strong> ile mevcut şarkıyı komple geçebilirsin. Her şarkıda 3 hakkın var.</p>
           </div>
           <button type="button" onClick={() => setIsInfoOpen(false)} className="w-full rounded-xl bg-emerald-500 py-2.5 font-semibold text-neutral-950">Anladım</button>
         </div>
