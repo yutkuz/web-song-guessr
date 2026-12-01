@@ -17,24 +17,28 @@ export const normalizeText = (value: string): string =>
 
 const stripEditionTags = (title: string): string =>
   title
-    .replace(/\(([^)]*(remaster|live|canlı|akustik|acoustic|deluxe|version|versiyon|edit|mix|radio)[^)]*)\)/gi, '')
-    .replace(/-\s*(remaster(ed)?|live|canlı|akustik|acoustic|deluxe|single).*$/i, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/-\s*(remaster(ed)?|live|canlı|akustik|acoustic|deluxe|single|versiyon|version|remix|edit).*$/i, '')
     .trim();
 
 /**
  * Aynı sanatçı ve şarkı adına sahip albüm/derleme tekrarlarını tekilleştirir.
  */
 export function deduplicateTracks(tracks: Track[]): Track[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   const unique: Track[] = [];
 
   for (const track of tracks) {
     const artistKey = normalizeText(track.artist.split(/[,/&]|ft\.?/i)[0] || track.artist);
     const titleKey = normalizeText(stripEditionTags(track.title)) || normalizeText(track.title);
     const key = `${artistKey}::${titleKey}`;
-    if (!seen.has(key)) {
-      seen.add(key);
+    const existingIndex = seen.get(key);
+    if (existingIndex === undefined) {
+      seen.set(key, unique.length);
       unique.push(track);
+    } else if (/[(\[]/.test(unique[existingIndex].title) && !/[(\[]/.test(track.title)) {
+      unique[existingIndex] = track;
     }
   }
 
